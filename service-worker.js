@@ -1,4 +1,4 @@
-const C='marine-map-shell-v1',ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon.png'];
+const C='marine-map-shell-v2',ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('marine-map-shell-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(caches.open(C).then(async c=>{try{let res=await fetch(e.request);if(res.ok&&ASSETS.some(a=>new URL(a,self.registration.scope).href===e.request.url))await c.put(e.request,res.clone());return res;}catch(err){return await c.match(e.request)||(e.request.mode==='navigate'?await c.match('./index.html'):Response.error())}}))});
